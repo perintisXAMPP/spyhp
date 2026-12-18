@@ -3,7 +3,7 @@
   "appName": "SpyShield Mobile",
   "webDir": "www",
   "server": {
-    "url": "URL_HTTPS_KAMU",
+    "url": "https://takes-fleece-seven-machinery.trycloudflare.com",
     "cleartext": false
   }
 }
