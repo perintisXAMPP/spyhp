@@ -1,5 +1,9 @@
 {
   "appId": "com.spyshield.mobile",
   "appName": "SpyShield Mobile",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "url": "URL_HTTPS_KAMU",
+    "cleartext": false
+  }
 }
