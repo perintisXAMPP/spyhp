@@ -1,444 +1,690 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SpyShield Mobile</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body {
-      min-height: 100vh;
-      background: linear-gradient(180deg, #0b1630 0%, #102145 45%, #0a1428 100%);
-      color: #f1f5f9;
-      padding: 14px;
-      padding-bottom: 32px;
-    }
-
-    /* Header */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .shield {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; flex-shrink: 0;
-    }
-    .brand-title { font-size: 17px; font-weight: 800; color: #ffffff; line-height: 1.15; }
-    .brand-sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
-    .actions-top { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
-    .btn-scan {
-      background: linear-gradient(135deg, #22c55e, #10b981);
-      color: #052e16; border: none; border-radius: 999px;
-      padding: 7px 14px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-    }
-    .btn-action {
-      background: rgba(30, 41, 59, 0.9);
-      color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 999px; padding: 6px 14px; font-size: 11.5px; font-weight: 600; cursor: pointer;
-    }
-
-    /* Hero Card */
-    .hero {
-      background: linear-gradient(180deg, rgba(23, 37, 84, 0.82), rgba(15, 23, 42, 0.88));
-      border: 1px solid rgba(96, 165, 250, 0.22);
-      border-radius: 20px;
-      padding: 20px 16px 16px;
-      text-align: center;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-    }
-    .ring-wrap { position: relative; width: 116px; height: 116px; margin: 0 auto 14px; }
-    .ring-svg { transform: rotate(-90deg); width: 116px; height: 116px; }
-    .ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.22); stroke-width: 8; }
-    .ring-fg {
-      fill: none; stroke: #facc15; stroke-width: 8; stroke-linecap: round;
-      stroke-dasharray: 301.59; stroke-dashoffset: 301.59;
-      transition: stroke-dashoffset 0.7s ease, stroke 0.4s ease;
-    }
-    .ring-text {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-    }
-    .ring-score { font-size: 32px; font-weight: 800; line-height: 1; color: #fff; }
-    .ring-max { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-
-    .status-pill {
-      display: inline-block;
-      background: rgba(250, 204, 21, 0.14);
-      color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      margin-bottom: 10px;
-    }
-    .hero-title { font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 6px; line-height: 1.25; }
-    .hero-desc { font-size: 12px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px; }
-
-    .meta-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
-      gap: 8px;
-      align-items: center;
-      text-align: left;
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-    }
-    .meta-label { font-size: 9.5px; color: #94a3b8; }
-    .meta-val { font-size: 10.5px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
-    .chip-warn {
-      background: rgba(251, 146, 60, 0.18);
-      border: 1px solid rgba(251, 146, 60, 0.4);
-      color: #fed7aa;
-      border-radius: 10px;
-      padding: 6px 4px;
-      text-align: center;
-      font-size: 9.5px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    /* Device strip */
-    .device-strip {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
-    }
-    .device-strip b { color: #38bdf8; }
-
-    /* 2x2 Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .stat-card {
-      background: linear-gradient(180deg, rgba(30, 58, 138, 0.52), rgba(15, 23, 42, 0.85));
-      border: 1px solid rgba(96, 165, 250, 0.22);
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .stat-title { font-size: 11.5px; color: #93c5fd; font-weight: 600; }
-    .stat-num { font-size: 28px; font-weight: 800; color: #fff; margin: 4px 0; }
-    .stat-num.danger { color: #f87171; }
-    .stat-num.ok { color: #34d399; }
-    .stat-sub { font-size: 10.5px; color: #94a3b8; }
-
-    /* App list card */
-    .panel {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(96, 165, 250, 0.2);
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .panel-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; margin-bottom: 8px; }
-    .app-item { border-top: 1px solid rgba(148, 163, 184, 0.16); padding: 10px 0; }
-    .app-item:first-child { border-top: none; padding-top: 2px; }
-    .app-name { font-size: 13.5px; font-weight: 700; color: #fff; }
-    .app-pkg { font-size: 10.5px; color: #94a3b8; margin: 2px 0 6px; word-break: break-all; }
-    .tag {
-      display: inline-block;
-      background: rgba(185, 28, 28, 0.35);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      color: #fecaca;
-      font-size: 9.5px;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin: 0 4px 4px 0;
-    }
-
-    /* Modal Tindakan */
-    .modal-backdrop {
-      display: none;
-      position: fixed; inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      z-index: 999;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 480px;
-      background: #0f172a;
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      border-radius: 18px;
-      padding: 16px;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-title { font-size: 15px; font-weight: 800; color: #fff; }
-    .btn-close { background: transparent; border: none; color: #94a3b8; font-size: 20px; cursor: pointer; }
-    .act-btn {
-      width: 100%; text-align: left;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 12px;
-      color: #f1f5f9;
-      padding: 11px 12px;
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-    .act-btn b { display: block; font-size: 13px; color: #38bdf8; }
-    .act-btn span { font-size: 11px; color: #94a3b8; }
-    .toast {
-      display: none; margin-top: 8px; font-size: 11.5px; color: #34d399;
-      background: rgba(16, 185, 129, 0.12); padding: 8px 10px; border-radius: 8px;
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SpyShield Mobile — Forensik Spyware, Phone Intel & DarkGPT</title>
+  <link rel="stylesheet" href="static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand">
-      <div class="shield">???????</div>
-      <div>
-        <div class="brand-title">SpyShield Mobile</div>
-        <div class="brand-sub">Pegasus Forensics, Phone Intel &amp; DarkGPT AI</div>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">SpyShield Mobile</h1>
+          <p class="app-subtitle">Pegasus Forensics, Phone Intel & DarkGPT AI</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="btn-scan" class="btn-primary" onclick="triggerScan()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          <span id="scan-text">Mulai Pindai</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scan Progress Banner -->
+    <div id="scan-progress-banner" class="scan-progress-banner hidden">
+      <div class="progress-info">
+        <div class="pulse-indicator"></div>
+        <span id="scan-status-text">Memeriksa struktur paket Android & storage internal...</span>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill animated-shimmer"></div>
       </div>
     </div>
-    <div class="actions-top">
-      <button class="btn-scan" onclick="runScan()">??? Pindai Ulang</button>
-      <button class="btn-action" onclick="openActions()">Tindakan</button>
+
+    <!-- Security Health Hero -->
+    <section class="hero-card" id="hero-card">
+      <div class="hero-score-ring">
+        <div class="score-circle" id="score-circle">
+          <span class="score-number" id="security-score">--</span>
+          <span class="score-unit">/100</span>
+        </div>
+      </div>
+      <div class="hero-content">
+        <div class="hero-status-pill" id="status-pill">STATUS: MEMUAT</div>
+        <h2 class="hero-headline" id="status-headline">Menyiapkan laporan integritas keamanan...</h2>
+        <p class="hero-subline" id="status-desc">Menunggu inisialisasi pemindaian forensik perangkat.</p>
+        <div class="scan-meta" id="scan-meta">
+          <span>Waktu Scan: <strong id="meta-time">--</strong></span>
+          <span>•</span>
+          <span>Durasi: <strong id="meta-duration">--</strong>s</span>
+          <span>•</span>
+          <a href="https://takes-fleece-seven-machinery.trycloudflare.com/api/export?format=json" class="btn-maps" style="padding:2px 8px; font-size:0.72rem;">⬇ Export JSON</a>
+          <a href="https://takes-fleece-seven-machinery.trycloudflare.com/api/export?format=md" class="btn-maps" style="padding:2px 8px; font-size:0.72rem;">⬇ Export MD</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics Grid -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <span class="metric-label">Aplikasi Diaudit</span>
+        <span class="metric-value" id="val-total-apps">0</span>
+        <span class="metric-hint">Paket 3rd-Party & System</span>
+      </div>
+      <div class="metric-card danger-card">
+        <span class="metric-label">Ancaman Kritis (APT)</span>
+        <span class="metric-value text-danger" id="val-critical">0</span>
+        <span class="metric-hint">Pegasus, FinSpy, Stalker</span>
+      </div>
+      <div class="metric-card warning-card">
+        <span class="metric-label">Izin Agresif</span>
+        <span class="metric-value text-warning" id="val-medium">0</span>
+        <span class="metric-hint">Akses Mic/Cam/SMS/Lokasi</span>
+      </div>
+      <div class="metric-card success-card">
+        <span class="metric-label">Penyimpanan Bersih</span>
+        <span class="metric-value text-success" id="val-storage">0</span>
+        <span class="metric-hint">Payload / Staged Binaries</span>
+      </div>
+    </section>
+
+    <!-- Recommendations Card -->
+    <section class="section-container" id="recom-section">
+      <div class="section-header">
+        <h3 class="section-title">Rekomendasi Tindakan</h3>
+      </div>
+      <div class="recom-list" id="recom-list">
+        <div class="recom-item">Memuat rekomendasi sistem...</div>
+      </div>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <div class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab('darkgpt')">🤖 DarkGPT Intel AI</button>
+      <button class="tab-btn" onclick="switchTab('system')">🛡️ Postur Sistem & Proses</button>
+      <button class="tab-btn" onclick="switchTab('phone')">📞 Forensik Nomor & Spam</button>
+      <button class="tab-btn" onclick="switchTab('apps')">Aplikasi Terpasang (<span id="tab-app-count">0</span>)</button>
+      <button class="tab-btn" onclick="switchTab('storage')">Forensik Storage</button>
+      <button class="tab-btn" onclick="switchTab('ioc')">Database Pegasus</button>
+      <button class="tab-btn" onclick="switchTab('lookup')">Cek Hash / Query</button>
     </div>
+
+    <!-- Tab: DarkGPT AI -->
+    <div class="tab-content active" id="tab-darkgpt">
+      <div class="card-panel">
+        <div class="panel-header-badge">
+          <h4 class="panel-title">DarkGPT — Cyber Threat Intelligence & Forensics AI</h4>
+          <span class="badge-risk badge-critical">AI THREAT INTEL</span>
+        </div>
+        <p class="panel-desc">Asisten forensik perangkat nyata, pembedahan TTPs MITRE ATT&CK, analisis malware/APK, dan generator kueri OSINT defensif.</p>
+
+        <!-- Mode & Context Bar -->
+        <div class="filter-bar" style="margin-bottom:10px; gap:10px;">
+          <select id="darkgpt-mode" class="search-input" style="max-width:260px;">
+            <option value="general">Mode: Analisis CTI Umum</option>
+            <option value="triage">Mode: Triage Forensik Perangkat</option>
+            <option value="mitre">Mode: MITRE ATT&CK & APT</option>
+            <option value="ioc">Mode: IOC & Malware Forensics</option>
+            <option value="dork">Mode: Defensive OSINT / Dork</option>
+          </select>
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="darkgpt-include-scan" checked>
+            Sertakan hasil scan perangkat nyata
+          </label>
+        </div>
+
+        <!-- Preset Prompt Chips -->
+        <div class="darkgpt-chips">
+          <button class="dark-chip" onclick="runDeviceTriage()">🩺 Audit Hasil Scan Perangkat Ini</button>
+          <button class="dark-chip" onclick="setDarkGPTPrompt('jelaskan cara kerja exploit pegasus zero-click dan cara mendeteksinya secara forensik', 'mitre')">🔬 Bedah Pegasus Zero-Click</button>
+          <button class="dark-chip" onclick="setDarkGPTPrompt('susun kueri google dork dan shodan defensif untuk mendeteksi kebocoran file .env atau kredensial yang terekspos', 'dork')">🔎 Dork Audit Paparan Aset</button>
+          <button class="dark-chip" onclick="setDarkGPTPrompt('analisis taktik, teknik, dan prosedur (TTPs) kelompok ransomware LockBit dan cara mitigasinya', 'mitre')">🏴‍☠️ Intelijen Ransomware LockBit</button>
+          <button class="dark-chip" onclick="setDarkGPTPrompt('bagaimana cara kerja trojan overlay android dan penyalahgunaan Accessibility Service serta cara mendeteksinya', 'ioc')">📱 Analisis Malware Android</button>
+        </div>
+
+        <!-- Chat Output Box -->
+        <div id="darkgpt-chatbox" class="darkgpt-chatbox">
+          <div class="darkgpt-msg bot">
+            <strong>DarkGPT Dispatch:</strong><br>
+            Sistem intelijen aktif. Masukkan pertanyaan mengenai ancaman siber, analisis payload, teknik de-anonimisasi, atau kueri dorking OSINT target Anda di bawah.
+          </div>
+        </div>
+
+        <!-- Chat Input Form -->
+        <div class="darkgpt-form">
+          <textarea id="darkgpt-input" class="darkgpt-textarea" rows="2" placeholder="Ketik pertanyaan intelijen atau target investigasi... (Shift+Enter untuk baris baru)"></textarea>
+          <button class="btn-primary" id="btn-darkgpt-send" onclick="sendDarkGPTMessage()">
+            <span>Kirim Analisis</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: System & Process Forensics -->
+    <div class="tab-content" id="tab-system">
+      <div class="card-panel">
+        <div class="panel-header-badge">
+          <h4 class="panel-title">Postur Keamanan Android, Jaringan, Proses & Startup</h4>
+          <button class="btn-primary" style="padding:6px 12px; font-size:0.78rem;" onclick="loadSystemForensics()">↻ Refresh Audit</button>
+        </div>
+        <p class="panel-desc">Data langsung dari properti sistem Android, antarmuka jaringan aktif, proses berjalan, dan integritas skrip startup Termux/Ubuntu.</p>
+        <div id="system-forensics-container">Memuat audit sistem...</div>
+      </div>
+    </div>
+
+    <!-- Tab: Phone Forensics -->
+    <div class="tab-content" id="tab-phone">
+      <div class="card-panel">
+        <h4 class="panel-title">Forensik Nomor Telepon & Deteksi Spam / Penipuan</h4>
+        <p class="panel-desc">Analisis nomor tak dikenal, robo-caller, penipuan pinjol/telemarketing, operator HLR, dan pemetaan wilayah Google Maps.</p>
+        
+        <div class="lookup-form">
+          <input type="text" id="phone-input" class="search-input" placeholder="Masukkan nomor (Contoh: 08123456789 atau 02139701234)...">
+          <button class="btn-primary" onclick="performPhoneScan()">
+            <span>Analisis Nomor</span>
+          </button>
+        </div>
+
+        <div id="phone-result-card" class="phone-result-card hidden"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Apps Audit -->
+    <div class="tab-content" id="tab-apps">
+      <div class="filter-bar">
+        <input type="text" id="app-search" class="search-input" placeholder="Cari nama aplikasi atau nama paket..." oninput="filterApps()">
+        <div class="filter-chips">
+          <button class="chip active" data-filter="all" onclick="setAppFilter('all')">Semua</button>
+          <button class="chip" data-filter="threats" onclick="setAppFilter('threats')">Perlu Ditinjau</button>
+          <button class="chip" data-filter="clean" onclick="setAppFilter('clean')">Aman</button>
+        </div>
+      </div>
+      <div class="apps-list" id="apps-container"></div>
+    </div>
+
+    <!-- Tab: Storage Forensics -->
+    <div class="tab-content" id="tab-storage">
+      <div class="card-panel">
+        <h4 class="panel-title">Hasil Pemeriksaan Berkas & Payload Eksternal (/sdcard)</h4>
+        <p class="panel-desc">Memindai berkas biner ELF tersembunyi, skrip shell, installer APK mentah, dan artefak eksfiltrasi data.</p>
+        <div id="storage-container"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Pegasus & APT Intel -->
+    <div class="tab-content" id="tab-ioc">
+      <div class="card-panel">
+        <h4 class="panel-title">Basis Data Indikator Kompromi (IOC) Terverifikasi</h4>
+        <p class="panel-desc">Katalog domain C2 dan signature spyware tingkat lanjut dari Citizen Lab & Amnesty International.</p>
+        <div class="ioc-info-box">
+          <p><strong>Cakupan Deteksi:</strong> Pegasus / Chrysaor (NSO Group), Predator (Cytrox/Intellexa), Hermit (RCS Lab), FinSpy (FinFisher), serta ratusan varian Commercial Stalkerware.</p>
+        </div>
+        <div id="ioc-list-container"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Manual Lookup -->
+    <div class="tab-content" id="tab-lookup">
+      <div class="card-panel">
+        <h4 class="panel-title">Pencarian Hash & Domain C2 Cepat</h4>
+        <p class="panel-desc">Masukkan nilai SHA256 berkas, nama domain, atau nama paket untuk verifikasi silang langsung dengan database intelijen ancaman.</p>
+        <div class="lookup-form">
+          <input type="text" id="lookup-input" class="search-input" placeholder="Contoh: com.mspy, telekom-update.com, atau SHA-256...">
+          <button class="btn-primary" onclick="performLookup()">Verifikasi</button>
+        </div>
+        <div id="lookup-results" class="lookup-results"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>SpyShield Mobile • Powered by Jarvis OSINT & Android Forensics Engine</p>
+      <p class="footer-note">Berjalan secara lokal di dalam perangkat tanpa mengirim data pribadi ke server eksternal.</p>
+    </footer>
   </div>
 
-  <div class="hero">
-    <div class="ring-wrap">
-      <svg class="ring-svg" viewBox="0 0 116 116">
-        <circle class="ring-bg" cx="58" cy="58" r="48" />
-        <circle id="ring-fg" class="ring-fg" cx="58" cy="58" r="48" />
-      </svg>
-      <div class="ring-text">
-        <div id="score-val" class="ring-score">-</div>
-        <div class="ring-max">/100</div>
-      </div>
+  <script src="static/app.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- SpyShield Inline Tools Bar -->
+<style>
+  #spy-tools-bar-wrap {
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 12px;
+    background: #111827;
+    border: 1px solid #1f2937;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #spy-tools-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  #spy-tools-bar::-webkit-scrollbar { height: 4px; }
+  #spy-tools-bar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  .spy-tool-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #1e293b;
+    background: #0b1220;
+    color: #e5e7eb;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .spy-tool-btn.active {
+    background: #0c4a6e;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+  .spy-tool-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    display: inline-block;
+  }
+  .spy-tool-dot.off { background: #ef4444; }
+  #spy-tool-panel {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #0b1220;
+    border: 1px solid #1e293b;
+    color: #e2e8f0;
+    font-size: 12px;
+  }
+  #spy-tool-args {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    margin: 6px 0 8px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #020617;
+    color: #38bdf8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+  }
+  .spy-action-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .spy-btn-run {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .spy-btn-run:disabled { opacity: 0.6; cursor: not-allowed; }
+  .spy-btn-copy {
+    background: #0ea5e9;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  #spy-tool-output {
+    margin: 0;
+    padding: 10px;
+    max-height: 280px;
+    overflow: auto;
+    border-radius: 8px;
+    background: #020617;
+    border: 1px solid #1e293b;
+    color: #cbd5e1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+</style>
+<script>
+(function() {
+  const TOOLS = [
+    { cmd: "nmap",     label: "Nmap",     desc: "Pemindaian port & layanan jaringan",     defaultArgs: "-sT -sV -Pn --unprivileged 127.0.0.1" },
+    { cmd: "nikto",    label: "Nikto",    desc: "Pemindaian kerentanan web server",        defaultArgs: "-h http://127.0.0.1:8088 -Format txt -maxtime 30s" },
+    { cmd: "rustscan", label: "RustScan", desc: "Pemindaian port cepat",                   defaultArgs: "-a 127.0.0.1 --ulimit 5000" },
+    { cmd: "john",     label: "John",     desc: "Audit kekuatan hash password",            defaultArgs: "--help" },
+    { cmd: "nc",       label: "Netcat",   desc: "Uji koneksi TCP/UDP & port lokal",        defaultArgs: "-zv 127.0.0.1 8088" },
+    { cmd: "gitleaks", label: "Gitleaks", desc: "Deteksi kebocoran API key/secret repo",   defaultArgs: "detect --source /root/spyshield --no-git -v" },
+    { cmd: "trivy",    label: "Trivy",    desc: "Audit kerentanan file/dependency/CVE",    defaultArgs: "fs --severity HIGH,CRITICAL /root/spyshield" },
+    { cmd: "sqlmap",   label: "SQLMap",   desc: "Pengujian SQL Injection (mode staging)",  defaultArgs: "--version" },
+    { cmd: "hydra",    label: "Hydra",    desc: "Audit ketahanan login & rate-limiting",   defaultArgs: "-h" }
+  ];
+
+  function findTabRow() {
+    const els = Array.from(document.querySelectorAll("button, a, div"));
+    const tabBtn = els.find(el => el.children.length <= 2 && el.textContent.trim().includes("DarkGPT Intel AI"));
+    return tabBtn ? tabBtn.parentElement : null;
+  }
+
+  async function mountToolsBar() {
+    if (document.getElementById("spy-tools-bar-wrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "spy-tools-bar-wrap";
+    wrap.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+        '<span style="font-size:12px;font-weight:700;color:#38bdf8;">Security Suite Tools</span>' +
+        '<span id="spy-tools-count" style="font-size:11px;color:#94a3b8;">Memuat...</span>' +
+      '</div>' +
+      '<div id="spy-tools-bar"></div>' +
+      '<div id="spy-tool-panel"></div>';
+
+    const tabRow = findTabRow();
+    if (tabRow && tabRow.parentElement) {
+      tabRow.parentElement.insertBefore(wrap, tabRow);
+    } else {
+      document.body.appendChild(wrap);
+    }
+
+    let ctx = { tools: {} };
+    try {
+      const res = await fetch("https://takes-fleece-seven-machinery.trycloudflare.com/api/darkgpt/tools-context");
+      ctx = await res.json();
+    } catch (e) {}
+
+    const bar = document.getElementById("spy-tools-bar");
+    const panel = document.getElementById("spy-tool-panel");
+    let okCount = 0;
+
+    TOOLS.forEach(function(t) {
+      const st = (ctx.tools && ctx.tools[t.cmd]) || {};
+      const ok = !!st.installed;
+      if (ok) okCount++;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "spy-tool-btn";
+      btn.innerHTML = '<span class="spy-tool-dot ' + (ok ? '' : 'off') + '"></span>' + t.label;
+      btn.title = ok ? st.path : "Belum terpasang";
+
+      btn.onclick = function() {
+        document.querySelectorAll(".spy-tool-btn").forEach(function(b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+
+        panel.style.display = "block";
+        panel.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+            '<div><b>' + t.label + '</b> <span style="color:#94a3b8;">(' + (ok ? st.path : 'Belum terpasang') + ')</span></div>' +
+            '<span style="font-size:11px;color:#64748b;">' + t.desc + '</span>' +
+          '</div>' +
+          '<label for="spy-tool-args" style="font-size:11px;color:#94a3b8;">Argumen / Parameter untuk <b>' + t.cmd + '</b>:</label>' +
+          '<input id="spy-tool-args" type="text" />' +
+          '<div class="spy-action-row">' +
+            '<button type="button" class="spy-btn-run" id="spy-run-btn"' + (ok ? '' : ' disabled') + '>Jalankan ' + t.label + '</button>' +
+            '<button type="button" class="spy-btn-copy" id="spy-copy-btn">Salin Perintah</button>' +
+          '</div>' +
+          '<pre id="spy-tool-output">Siap dijalankan. Ubah parameter di atas lalu tekan "Jalankan ' + t.label + '".</pre>';
+
+        const argsInput = document.getElementById("spy-tool-args");
+        const runBtn = document.getElementById("spy-run-btn");
+        const copyBtn = document.getElementById("spy-copy-btn");
+        const outEl = document.getElementById("spy-tool-output");
+        argsInput.value = t.defaultArgs;
+
+        copyBtn.onclick = function() {
+          const full = (t.cmd + " " + argsInput.value.trim()).trim();
+          if (navigator.clipboard) navigator.clipboard.writeText(full);
+          copyBtn.textContent = "Tersalin";
+          setTimeout(function() { copyBtn.textContent = "Salin Perintah"; }, 1200);
+        };
+
+        runBtn.onclick = async function() {
+          runBtn.disabled = true;
+          runBtn.textContent = "Menjalankan...";
+          outEl.textContent = "[*] Menjalankan: " + t.cmd + " " + argsInput.value.trim() + "\n[*] Mohon tunggu...";
+          try {
+            const res = await fetch("https://takes-fleece-seven-machinery.trycloudflare.com/api/tools/run", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ tool: t.cmd, args: argsInput.value.trim() })
+            });
+            const data = await res.json();
+            if (!data.success) {
+              outEl.textContent = "[ERROR] " + (data.error || "Gagal menjalankan tool.");
+            } else {
+              const parts = ["$ " + data.cmd + " (exit: " + data.returncode + ")"];
+              if (data.stdout) parts.push(data.stdout);
+              if (data.stderr) parts.push("[STDERR]\n" + data.stderr);
+              outEl.textContent = parts.join("\n\n").trim() || "(Tidak ada output)";
+            }
+          } catch (e) {
+            outEl.textContent = "[ERROR] Koneksi ke /api/tools/run gagal: " + e;
+          } finally {
+            runBtn.disabled = false;
+            runBtn.textContent = "Jalankan " + t.label;
+          }
+        };
+      };
+
+      bar.appendChild(btn);
+    });
+
+    document.getElementById("spy-tools-count").textContent = okCount + "/9 aktif";
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() { setTimeout(mountToolsBar, 150); });
+  } else {
+    setTimeout(mountToolsBar, 150);
+  }
+})();
+</script>
+<!-- /SpyShield Inline Tools Bar -->
+<!-- SpyShield Action Button -->
+<style>
+  #spy-action-btn {
+    margin-left: 8px;
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #38bdf8;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #spy-action-btn:hover { background: #0c4a6e; color: #fff; }
+  #spy-action-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(2, 6, 23, 0.78);
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #spy-action-modal.open { display: flex; }
+  .spy-action-sheet {
+    width: 100%;
+    max-width: 520px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 16px;
+    color: #f1f5f9;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+  }
+  .spy-act-item {
+    width: 100%;
+    text-align: left;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .spy-act-item small { display: block; color: #94a3b8; font-size: 11px; margin-top: 2px; }
+  #spy-action-result {
+    display: none;
+    margin: 8px 0 0;
+    padding: 10px;
+    max-height: 180px;
+    overflow: auto;
+    border-radius: 8px;
+    background: #020617;
+    border: 1px solid #1e293b;
+    color: #38bdf8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    white-space: pre-wrap;
+  }
+</style>
+
+<div id="spy-action-modal">
+  <div class="spy-action-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:15px;color:#38bdf8;">Tindakan &amp; Kontrol HP</strong>
+      <button type="button" id="spy-action-close" style="background:transparent;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">&times;</button>
     </div>
 
-    <div id="status-pill" class="status-pill">STATUS: MEMINDAI...</div>
-    <div id="hero-title" class="hero-title">Memeriksa Perangkat Ini</div>
-    <div id="hero-desc" class="hero-desc">Mengaudit aplikasi terinstal dan izin sensitif langsung dari perangkat Anda.</div>
+    <button type="button" class="spy-act-item" data-action="stop_adb">
+      Matikan ADB (adbd)
+      <small>Coba hentikan daemon ADB / tampilkan panduan Opsi Developer</small>
+    </button>
+    <button type="button" class="spy-act-item" data-action="system_health">
+      Cek Kondisi HP (RAM / Disk / Uptime)
+      <small>Pantau beban sistem agar perangkat tetap stabil &amp; ringan</small>
+    </button>
+    <button type="button" class="spy-act-item" data-action="refresh_intel">
+      Segarkan Data Scan (Nmap &amp; Nikto)
+      <small>Jalankan ulang parser JSON untuk hasil scan terbaru</small>
+    </button>
+    <button type="button" class="spy-act-item" data-action="clear_cache">
+      Bersihkan File Sementara &amp; Log
+      <small>Hapus file .tmp, .bak, dan log server SpyShield</small>
+    </button>
+    <button type="button" class="spy-act-item" data-action="restart_note">
+      Perintah Restart Server SpyShield
+      <small>Tampilkan perintah restart cepat jika dashboard melambat</small>
+    </button>
 
-    <div class="meta-row">
-      <div>
-        <div class="meta-label">Waktu Scan:</div>
-        <div id="meta-time" class="meta-val">-</div>
-      </div>
-      <div>
-        <div class="meta-label">Durasi:</div>
-        <div id="meta-dur" class="meta-val">-</div>
-      </div>
-      <div class="chip-warn">
-        <div id="chip-risky">0</div>
-        <div>App Risiko</div>
-      </div>
-      <div class="chip-warn">
-        <div id="chip-perms">0</div>
-        <div>Izin Sensitif</div>
-      </div>
-    </div>
+    <pre id="spy-action-result"></pre>
   </div>
+</div>
 
-  <div class="device-strip">
-    <div><b id="dev-name">Perangkat</b> ??? <span id="dev-os">Android</span></div>
-    <div id="dev-bat" style="color:#fde047;font-weight:700;">-</div>
-  </div>
+<script>
+(function() {
+  function mountActionButton() {
+    if (document.getElementById("spy-action-btn")) return;
+    const buttons = Array.from(document.querySelectorAll("button, a"));
+    const scanBtn = buttons.find(function(b) {
+      return b.textContent && b.textContent.trim().includes("Mulai Pindai");
+    });
+    if (!scanBtn || !scanBtn.parentElement) return;
 
-  <div class="grid">
-    <div class="stat-card">
-      <div class="stat-title">Aplikasi Diaudit</div>
-      <div id="stat-total" class="stat-num">-</div>
-      <div id="stat-total-sub" class="stat-sub">Paket 3rd-Party &amp; System</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-title">Ancaman Kritis (APT)</div>
-      <div id="stat-apt" class="stat-num danger">0</div>
-      <div class="stat-sub">Pegasus, FinSpy, Stalker</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-title">Izin Agresif</div>
-      <div id="stat-perms" class="stat-num">-</div>
-      <div class="stat-sub">Akses Mic/Cam/SMS/Lokasi</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-title">App Pengguna</div>
-      <div id="stat-user" class="stat-num ok">-</div>
-      <div class="stat-sub">Terinstal oleh pengguna</div>
-    </div>
-  </div>
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "spy-action-btn";
+    btn.textContent = "Tindakan";
 
-  <div class="panel">
-    <div class="panel-title">Aplikasi Pengguna dengan 3+ Izin Sensitif</div>
-    <div id="app-list" style="font-size:12.5px;color:#94a3b8;">Memuat hasil audit lokal...</div>
-  </div>
-
-  <!-- Modal Tindakan -->
-  <div id="action-modal" class="modal-backdrop" onclick="if(event.target===this)closeActions()">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="modal-title">Tindakan Perangkat</div>
-        <button class="btn-close" onclick="closeActions()">??</button>
-      </div>
-      <button class="act-btn" onclick="closeActions(); runScan();">
-        <b>??? Pindai Ulang Perangkat</b>
-        <span>Jalankan ulang audit aplikasi &amp; izin sensitif di HP ini.</span>
-      </button>
-      <button class="act-btn" onclick="copyReport()">
-        <b>???? Salin Laporan Audit (JSON)</b>
-        <span>Salin ringkasan hasil scan perangkat ini ke clipboard.</span>
-      </button>
-      <button class="act-btn" onclick="showInfo()">
-        <b>?????? Cek Izin Manual di Android</b>
-        <span>Buka Pengaturan ??? Aplikasi ??? Izin untuk mencabut akses berisiko.</span>
-      </button>
-      <div id="modal-toast" class="toast"></div>
-    </div>
-  </div>
-
-  <script>
-    let lastReport = null;
-
-    function openActions() {
-      document.getElementById("modal-toast").style.display = "none";
-      document.getElementById("action-modal").classList.add("open");
+    const parent = scanBtn.parentElement;
+    if (getComputedStyle(parent).display !== "flex") {
+      parent.style.display = "flex";
+      parent.style.alignItems = "center";
+      parent.style.flexWrap = "wrap";
+      parent.style.gap = "6px";
     }
-    function closeActions() {
-      document.getElementById("action-modal").classList.remove("open");
-    }
-    function showToast(msg) {
-      const t = document.getElementById("modal-toast");
-      t.textContent = msg;
-      t.style.display = "block";
-    }
-    async function copyReport() {
-      if (!lastReport) {
-        showToast("Belum ada hasil scan.");
-        return;
-      }
-      const txt = JSON.stringify(lastReport, null, 2);
-      try {
-        await navigator.clipboard.writeText(txt);
-        showToast("Laporan audit berhasil disalin ke clipboard.");
-      } catch {
-        showToast("Gagal menyalin otomatis. Pastikan izin clipboard aktif.");
-      }
-    }
-    function showInfo() {
-      showToast("Buka Pengaturan HP ??? Aplikasi ??? Pilih aplikasi mencurigakan ??? Izin, lalu cabut Kamera/Mikrofon/SMS jika tidak perlu.");
-    }
+    scanBtn.insertAdjacentElement("afterend", btn);
 
-    function setRing(score) {
-      const circ = 2 * Math.PI * 48;
-      const clamped = Math.max(0, Math.min(100, score));
-      const offset = circ - (clamped / 100) * circ;
-      const fg = document.getElementById("ring-fg");
-      fg.style.strokeDashoffset = offset.toFixed(2);
-      fg.style.stroke = clamped >= 60 ? "#f87171" : clamped >= 25 ? "#facc15" : "#34d399";
-    }
+    const modal = document.getElementById("spy-action-modal");
+    const closeBtn = document.getElementById("spy-action-close");
+    const resultEl = document.getElementById("spy-action-result");
 
-    function fmtNow() {
-      const d = new Date();
-      const pad = n => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
+    btn.onclick = function() { modal.classList.add("open"); };
+    closeBtn.onclick = function() { modal.classList.remove("open"); };
+    modal.onclick = function(e) { if (e.target === modal) modal.classList.remove("open"); };
 
-    async function loadBattery() {
-      if (navigator.getBattery) {
+    modal.querySelectorAll(".spy-act-item").forEach(function(item) {
+      item.onclick = async function() {
+        const act = item.getAttribute("data-action");
+        resultEl.style.display = "block";
+        resultEl.textContent = "[*] Menjalankan tindakan...";
         try {
-          const b = await navigator.getBattery();
-          document.getElementById("dev-bat").textContent = Math.round(b.level * 100) + "%" + (b.charging ? " ???" : "");
-        } catch {
-          document.getElementById("dev-bat").textContent = "-";
+          const res = await fetch("https://takes-fleece-seven-machinery.trycloudflare.com/api/action", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: act })
+          });
+          const data = await res.json();
+          resultEl.textContent = data.success
+            ? (data.message || "Selesai.")
+            : ("[ERROR] " + (data.error || "Gagal menjalankan tindakan."));
+        } catch (err) {
+          resultEl.textContent = "[ERROR] Koneksi gagal: " + err;
         }
-      }
-    }
+      };
+    });
+  }
 
-    async function runScan() {
-      const t0 = performance.now();
-      loadBattery();
-      document.getElementById("status-pill").textContent = "STATUS: MEMINDAI...";
-      document.getElementById("hero-title").textContent = "Sedang Memindai Perangkat";
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() { setTimeout(mountActionButton, 150); });
+  } else {
+    setTimeout(mountActionButton, 150);
+  }
+})();
+</script>
+<!-- /SpyShield Action Button -->
 
-      const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpyShieldScanner;
-      if (!plugin) {
-        document.getElementById("status-pill").textContent = "STATUS: MODE BROWSER";
-        document.getElementById("hero-title").textContent = "Plugin Native Tidak Aktif";
-        document.getElementById("hero-desc").textContent = "Buka melalui aplikasi Android APK SpyShield untuk membaca data perangkat lokal.";
-        return;
-      }
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpyShieldScanner;
+  if (!plugin) return;
+  try {
+    const dev = await plugin.scanDevice();
+    const bar = document.createElement("div");
+    bar.style.cssText = "margin:10px 12px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.4);color:#e2e8f0;font-size:12px;line-height:1.5;font-family:system-ui,sans-serif;";
+    bar.innerHTML = `<b style="color:#38bdf8;">Perangkat Ini (Scan Lokal APK):</b> ${dev.manufacturer || ""} ${dev.model || ""} ??? Android ${dev.androidVersion} (API ${dev.sdkInt})<br>Total Paket: <b>${dev.totalPackages}</b> ??? App Pengguna: <b>${dev.userApps}</b> ??? App Berisiko (3+ izin): <b>${dev.riskyAppsCount}</b> ??? Skor Risiko: <b>${dev.riskScore}/100</b>`;
+    document.body.prepend(bar);
+  } catch (e) {
+    console.log("Local scan error:", e);
+  }
+});
+</script>
 
-      try {
-        const res = await plugin.scanDevice();
-        const dur = ((performance.now() - t0) / 1000).toFixed(2) + "s";
-        lastReport = res;
-
-        const score = res.riskScore ?? 0;
-        document.getElementById("score-val").textContent = score;
-        setRing(score);
-
-        const riskyCount = res.riskyAppsCount ?? 0;
-        const pill = document.getElementById("status-pill");
-        if (score >= 60) {
-          pill.textContent = "STATUS: RISIKO TINGGI";
-          pill.style.color = "#fecaca";
-          document.getElementById("hero-title").textContent = "Ditemukan Banyak Aplikasi Berisiko";
-        } else if (riskyCount > 0) {
-          pill.textContent = "STATUS: PERLU TINJAUAN";
-          pill.style.color = "#fde047";
-          document.getElementById("hero-title").textContent = "Terdeteksi Aplikasi dengan Izin Sensitif Tinggi";
-        } else {
-          pill.textContent = "STATUS: AMAN";
-          pill.style.color = "#6ee7b7";
-          document.getElementById("hero-title").textContent = "Tidak Ada Indikasi Izin Agresif Berlebih";
-        }
-
-        document.getElementById("hero-desc").textContent =
-          `Ditemukan ${riskyCount} aplikasi pengguna dengan 3+ izin sensitif pada perangkat ini.`;
-        document.getElementById("meta-time").textContent = fmtNow();
-        document.getElementById("meta-dur").textContent = dur;
-        document.getElementById("chip-risky").textContent = riskyCount;
-        document.getElementById("chip-perms").textContent = res.sensitivePermsTotal ?? 0;
-
-        document.getElementById("dev-name").textContent = `${res.manufacturer || ""} ${res.model || ""}`.trim();
-        document.getElementById("dev-os").textContent = `Android ${res.androidVersion} (API ${res.sdkInt})`;
-
-        document.getElementById("stat-total").textContent = res.totalPackages ?? 0;
-        document.getElementById("stat-perms").textContent = res.sensitivePermsTotal ?? 0;
-        document.getElementById("stat-user").textContent = res.userApps ?? 0;
-
-        const list = document.getElementById("app-list");
-        if (!res.riskyApps || res.riskyApps.length === 0) {
-          list.innerHTML = "Tidak ditemukan aplikasi pengguna dengan 3+ izin sensitif.";
-        } else {
-          list.innerHTML = res.riskyApps.map(app => {
-            const tags = (app.permissions || []).map(p => `<span class="tag">${p}</span>`).join("");
-            return `<div class="app-item"><div class="app-name">${app.name}</div><div class="app-pkg">${app.package}</div><div>${tags}</div></div>`;
-          }).join("");
-        }
-      } catch (err) {
-        document.getElementById("status-pill").textContent = "STATUS: GAGAL";
-        document.getElementById("hero-title").textContent = "Gagal Memindai Perangkat";
-        document.getElementById("hero-desc").textContent = err.message || String(err);
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", runScan);
-  </script>
 </body>
 </html>
