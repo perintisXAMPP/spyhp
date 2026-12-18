@@ -79,7 +79,7 @@ public class SpyShieldScannerPlugin extends Plugin {
             }
         }
 
-        int score = Math.max(0, Math.min(100, riskyAppCount * 6 + (totalSensitivePerms / 10)));
+        int score = Math.max(0, Math.min(100, (int) Math.round(riskyAppCount * 1.5 + (totalSensitivePerms / 80.0))));
 
         JSObject result = new JSObject();
         result.put("manufacturer", Build.MANUFACTURER);

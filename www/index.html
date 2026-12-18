@@ -2,77 +2,367 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SpyShield Mobile</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; padding: 16px; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .title { font-size: 18px; font-weight: 700; color: #38bdf8; }
-    .btn { background: #0284c7; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .score { font-size: 42px; font-weight: 800; text-align: center; color: #facc15; margin: 6px 0; }
-    .subtitle { text-align: center; font-size: 13px; color: #cbd5e1; margin-bottom: 10px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
-    .stat-label { font-size: 12px; color: #94a3b8; }
-    .stat-val { font-size: 22px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
-    .app-item { border-top: 1px solid #334155; padding: 10px 0; }
-    .app-name { font-weight: 700; font-size: 14px; }
-    .app-pkg { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
-    .tag { display: inline-block; background: #7f1d1d; color: #fecaca; font-size: 10px; padding: 2px 6px; border-radius: 6px; margin: 2px 4px 0 0; }
-    .info-row { font-size: 13px; line-height: 1.7; color: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0b1630 0%, #102145 45%, #0a1428 100%);
+      color: #f1f5f9;
+      padding: 14px;
+      padding-bottom: 32px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .shield {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .brand-title { font-size: 17px; font-weight: 800; color: #ffffff; line-height: 1.15; }
+    .brand-sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+    .actions-top { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .btn-scan {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      color: #052e16; border: none; border-radius: 999px;
+      padding: 7px 14px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-action {
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 999px; padding: 6px 14px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Hero Card */
+    .hero {
+      background: linear-gradient(180deg, rgba(23, 37, 84, 0.82), rgba(15, 23, 42, 0.88));
+      border: 1px solid rgba(96, 165, 250, 0.22);
+      border-radius: 20px;
+      padding: 20px 16px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .ring-wrap { position: relative; width: 116px; height: 116px; margin: 0 auto 14px; }
+    .ring-svg { transform: rotate(-90deg); width: 116px; height: 116px; }
+    .ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.22); stroke-width: 8; }
+    .ring-fg {
+      fill: none; stroke: #facc15; stroke-width: 8; stroke-linecap: round;
+      stroke-dasharray: 301.59; stroke-dashoffset: 301.59;
+      transition: stroke-dashoffset 0.7s ease, stroke 0.4s ease;
+    }
+    .ring-text {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .ring-score { font-size: 32px; font-weight: 800; line-height: 1; color: #fff; }
+    .ring-max { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .status-pill {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.14);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+    .hero-title { font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 6px; line-height: 1.25; }
+    .hero-desc { font-size: 12px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px; }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      text-align: left;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .meta-label { font-size: 9.5px; color: #94a3b8; }
+    .meta-val { font-size: 10.5px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
+    .chip-warn {
+      background: rgba(251, 146, 60, 0.18);
+      border: 1px solid rgba(251, 146, 60, 0.4);
+      color: #fed7aa;
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    /* Device strip */
+    .device-strip {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .device-strip b { color: #38bdf8; }
+
+    /* 2x2 Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: linear-gradient(180deg, rgba(30, 58, 138, 0.52), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(96, 165, 250, 0.22);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .stat-title { font-size: 11.5px; color: #93c5fd; font-weight: 600; }
+    .stat-num { font-size: 28px; font-weight: 800; color: #fff; margin: 4px 0; }
+    .stat-num.danger { color: #f87171; }
+    .stat-num.ok { color: #34d399; }
+    .stat-sub { font-size: 10.5px; color: #94a3b8; }
+
+    /* App list card */
+    .panel {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(96, 165, 250, 0.2);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .panel-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; margin-bottom: 8px; }
+    .app-item { border-top: 1px solid rgba(148, 163, 184, 0.16); padding: 10px 0; }
+    .app-item:first-child { border-top: none; padding-top: 2px; }
+    .app-name { font-size: 13.5px; font-weight: 700; color: #fff; }
+    .app-pkg { font-size: 10.5px; color: #94a3b8; margin: 2px 0 6px; word-break: break-all; }
+    .tag {
+      display: inline-block;
+      background: rgba(185, 28, 28, 0.35);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin: 0 4px 4px 0;
+    }
+
+    /* Modal Tindakan */
+    .modal-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 999;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px;
+      background: #0f172a;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-title { font-size: 15px; font-weight: 800; color: #fff; }
+    .btn-close { background: transparent; border: none; color: #94a3b8; font-size: 20px; cursor: pointer; }
+    .act-btn {
+      width: 100%; text-align: left;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      color: #f1f5f9;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .act-btn b { display: block; font-size: 13px; color: #38bdf8; }
+    .act-btn span { font-size: 11px; color: #94a3b8; }
+    .toast {
+      display: none; margin-top: 8px; font-size: 11.5px; color: #34d399;
+      background: rgba(16, 185, 129, 0.12); padding: 8px 10px; border-radius: 8px;
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div>
-      <div class="title">SpyShield Mobile</div>
-      <div style="font-size:11px;color:#94a3b8;">Local Device Audit</div>
+  <div class="topbar">
+    <div class="brand">
+      <div class="shield">???????</div>
+      <div>
+        <div class="brand-title">SpyShield Mobile</div>
+        <div class="brand-sub">Pegasus Forensics, Phone Intel &amp; DarkGPT AI</div>
+      </div>
     </div>
-    <button class="btn" onclick="runScan()">Pindai Ulang</button>
+    <div class="actions-top">
+      <button class="btn-scan" onclick="runScan()">??? Pindai Ulang</button>
+      <button class="btn-action" onclick="openActions()">Tindakan</button>
+    </div>
   </div>
 
-  <div class="card">
-    <div id="risk-score" class="score">-</div>
-    <div id="status-text" class="subtitle">Menyiapkan pemindaian perangkat...</div>
-    <div class="info-row">
-      <div><b>Perangkat:</b> <span id="dev-model">-</span></div>
-      <div><b>Android:</b> <span id="dev-os">-</span></div>
-      <div><b>Baterai:</b> <span id="dev-bat">-</span></div>
+  <div class="hero">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 116 116">
+        <circle class="ring-bg" cx="58" cy="58" r="48" />
+        <circle id="ring-fg" class="ring-fg" cx="58" cy="58" r="48" />
+      </svg>
+      <div class="ring-text">
+        <div id="score-val" class="ring-score">-</div>
+        <div class="ring-max">/100</div>
+      </div>
     </div>
+
+    <div id="status-pill" class="status-pill">STATUS: MEMINDAI...</div>
+    <div id="hero-title" class="hero-title">Memeriksa Perangkat Ini</div>
+    <div id="hero-desc" class="hero-desc">Mengaudit aplikasi terinstal dan izin sensitif langsung dari perangkat Anda.</div>
+
+    <div class="meta-row">
+      <div>
+        <div class="meta-label">Waktu Scan:</div>
+        <div id="meta-time" class="meta-val">-</div>
+      </div>
+      <div>
+        <div class="meta-label">Durasi:</div>
+        <div id="meta-dur" class="meta-val">-</div>
+      </div>
+      <div class="chip-warn">
+        <div id="chip-risky">0</div>
+        <div>App Risiko</div>
+      </div>
+      <div class="chip-warn">
+        <div id="chip-perms">0</div>
+        <div>Izin Sensitif</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="device-strip">
+    <div><b id="dev-name">Perangkat</b> ??? <span id="dev-os">Android</span></div>
+    <div id="dev-bat" style="color:#fde047;font-weight:700;">-</div>
   </div>
 
   <div class="grid">
-    <div class="stat">
-      <div class="stat-label">Total Paket</div>
-      <div id="stat-total" class="stat-val">-</div>
+    <div class="stat-card">
+      <div class="stat-title">Aplikasi Diaudit</div>
+      <div id="stat-total" class="stat-num">-</div>
+      <div id="stat-total-sub" class="stat-sub">Paket 3rd-Party &amp; System</div>
     </div>
-    <div class="stat">
-      <div class="stat-label">App Pengguna</div>
-      <div id="stat-user" class="stat-val">-</div>
+    <div class="stat-card">
+      <div class="stat-title">Ancaman Kritis (APT)</div>
+      <div id="stat-apt" class="stat-num danger">0</div>
+      <div class="stat-sub">Pegasus, FinSpy, Stalker</div>
     </div>
-    <div class="stat">
-      <div class="stat-label">Izin Sensitif</div>
-      <div id="stat-perms" class="stat-val">-</div>
+    <div class="stat-card">
+      <div class="stat-title">Izin Agresif</div>
+      <div id="stat-perms" class="stat-num">-</div>
+      <div class="stat-sub">Akses Mic/Cam/SMS/Lokasi</div>
     </div>
-    <div class="stat">
-      <div class="stat-label">App Berisiko</div>
-      <div id="stat-risky" class="stat-val" style="color:#f87171;">-</div>
+    <div class="stat-card">
+      <div class="stat-title">App Pengguna</div>
+      <div id="stat-user" class="stat-num ok">-</div>
+      <div class="stat-sub">Terinstal oleh pengguna</div>
     </div>
   </div>
 
-  <div class="card">
-    <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Aplikasi dengan 3+ Izin Sensitif</div>
-    <div id="app-list" style="font-size:13px;color:#94a3b8;">Memuat...</div>
+  <div class="panel">
+    <div class="panel-title">Aplikasi Pengguna dengan 3+ Izin Sensitif</div>
+    <div id="app-list" style="font-size:12.5px;color:#94a3b8;">Memuat hasil audit lokal...</div>
+  </div>
+
+  <!-- Modal Tindakan -->
+  <div id="action-modal" class="modal-backdrop" onclick="if(event.target===this)closeActions()">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Tindakan Perangkat</div>
+        <button class="btn-close" onclick="closeActions()">??</button>
+      </div>
+      <button class="act-btn" onclick="closeActions(); runScan();">
+        <b>??? Pindai Ulang Perangkat</b>
+        <span>Jalankan ulang audit aplikasi &amp; izin sensitif di HP ini.</span>
+      </button>
+      <button class="act-btn" onclick="copyReport()">
+        <b>???? Salin Laporan Audit (JSON)</b>
+        <span>Salin ringkasan hasil scan perangkat ini ke clipboard.</span>
+      </button>
+      <button class="act-btn" onclick="showInfo()">
+        <b>?????? Cek Izin Manual di Android</b>
+        <span>Buka Pengaturan ??? Aplikasi ??? Izin untuk mencabut akses berisiko.</span>
+      </button>
+      <div id="modal-toast" class="toast"></div>
+    </div>
   </div>
 
   <script>
+    let lastReport = null;
+
+    function openActions() {
+      document.getElementById("modal-toast").style.display = "none";
+      document.getElementById("action-modal").classList.add("open");
+    }
+    function closeActions() {
+      document.getElementById("action-modal").classList.remove("open");
+    }
+    function showToast(msg) {
+      const t = document.getElementById("modal-toast");
+      t.textContent = msg;
+      t.style.display = "block";
+    }
+    async function copyReport() {
+      if (!lastReport) {
+        showToast("Belum ada hasil scan.");
+        return;
+      }
+      const txt = JSON.stringify(lastReport, null, 2);
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast("Laporan audit berhasil disalin ke clipboard.");
+      } catch {
+        showToast("Gagal menyalin otomatis. Pastikan izin clipboard aktif.");
+      }
+    }
+    function showInfo() {
+      showToast("Buka Pengaturan HP ??? Aplikasi ??? Pilih aplikasi mencurigakan ??? Izin, lalu cabut Kamera/Mikrofon/SMS jika tidak perlu.");
+    }
+
+    function setRing(score) {
+      const circ = 2 * Math.PI * 48;
+      const clamped = Math.max(0, Math.min(100, score));
+      const offset = circ - (clamped / 100) * circ;
+      const fg = document.getElementById("ring-fg");
+      fg.style.strokeDashoffset = offset.toFixed(2);
+      fg.style.stroke = clamped >= 60 ? "#f87171" : clamped >= 25 ? "#facc15" : "#34d399";
+    }
+
+    function fmtNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
     async function loadBattery() {
       if (navigator.getBattery) {
         try {
           const b = await navigator.getBattery();
-          document.getElementById("dev-bat").textContent = Math.round(b.level * 100) + "% (" + (b.charging ? "Mengisi" : "Tidak mengisi") + ")";
+          document.getElementById("dev-bat").textContent = Math.round(b.level * 100) + "%" + (b.charging ? " ???" : "");
         } catch {
           document.getElementById("dev-bat").textContent = "-";
         }
@@ -80,38 +370,71 @@
     }
 
     async function runScan() {
+      const t0 = performance.now();
       loadBattery();
-      document.getElementById("status-text").textContent = "Memindai aplikasi di HP ini...";
+      document.getElementById("status-pill").textContent = "STATUS: MEMINDAI...";
+      document.getElementById("hero-title").textContent = "Sedang Memindai Perangkat";
 
       const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpyShieldScanner;
       if (!plugin) {
-        document.getElementById("status-text").textContent = "Plugin native hanya berjalan di dalam APK Android.";
+        document.getElementById("status-pill").textContent = "STATUS: MODE BROWSER";
+        document.getElementById("hero-title").textContent = "Plugin Native Tidak Aktif";
+        document.getElementById("hero-desc").textContent = "Buka melalui aplikasi Android APK SpyShield untuk membaca data perangkat lokal.";
         return;
       }
 
       try {
         const res = await plugin.scanDevice();
-        document.getElementById("risk-score").textContent = res.riskScore + "/100";
-        document.getElementById("status-text").textContent =
-          res.riskyAppsCount > 0 ? "Perlu Tinjauan (" + res.riskyAppsCount + " app berisiko)" : "Relatif Aman";
-        document.getElementById("dev-model").textContent = (res.manufacturer || "") + " " + (res.model || "");
-        document.getElementById("dev-os").textContent = "Android " + res.androidVersion + " (API " + res.sdkInt + ")";
-        document.getElementById("stat-total").textContent = res.totalPackages;
-        document.getElementById("stat-user").textContent = res.userApps;
-        document.getElementById("stat-perms").textContent = res.sensitivePermsTotal;
-        document.getElementById("stat-risky").textContent = res.riskyAppsCount;
+        const dur = ((performance.now() - t0) / 1000).toFixed(2) + "s";
+        lastReport = res;
+
+        const score = res.riskScore ?? 0;
+        document.getElementById("score-val").textContent = score;
+        setRing(score);
+
+        const riskyCount = res.riskyAppsCount ?? 0;
+        const pill = document.getElementById("status-pill");
+        if (score >= 60) {
+          pill.textContent = "STATUS: RISIKO TINGGI";
+          pill.style.color = "#fecaca";
+          document.getElementById("hero-title").textContent = "Ditemukan Banyak Aplikasi Berisiko";
+        } else if (riskyCount > 0) {
+          pill.textContent = "STATUS: PERLU TINJAUAN";
+          pill.style.color = "#fde047";
+          document.getElementById("hero-title").textContent = "Terdeteksi Aplikasi dengan Izin Sensitif Tinggi";
+        } else {
+          pill.textContent = "STATUS: AMAN";
+          pill.style.color = "#6ee7b7";
+          document.getElementById("hero-title").textContent = "Tidak Ada Indikasi Izin Agresif Berlebih";
+        }
+
+        document.getElementById("hero-desc").textContent =
+          `Ditemukan ${riskyCount} aplikasi pengguna dengan 3+ izin sensitif pada perangkat ini.`;
+        document.getElementById("meta-time").textContent = fmtNow();
+        document.getElementById("meta-dur").textContent = dur;
+        document.getElementById("chip-risky").textContent = riskyCount;
+        document.getElementById("chip-perms").textContent = res.sensitivePermsTotal ?? 0;
+
+        document.getElementById("dev-name").textContent = `${res.manufacturer || ""} ${res.model || ""}`.trim();
+        document.getElementById("dev-os").textContent = `Android ${res.androidVersion} (API ${res.sdkInt})`;
+
+        document.getElementById("stat-total").textContent = res.totalPackages ?? 0;
+        document.getElementById("stat-perms").textContent = res.sensitivePermsTotal ?? 0;
+        document.getElementById("stat-user").textContent = res.userApps ?? 0;
 
         const list = document.getElementById("app-list");
         if (!res.riskyApps || res.riskyApps.length === 0) {
           list.innerHTML = "Tidak ditemukan aplikasi pengguna dengan 3+ izin sensitif.";
         } else {
           list.innerHTML = res.riskyApps.map(app => {
-            const tags = app.permissions.map(p => `<span class="tag">${p}</span>`).join("");
+            const tags = (app.permissions || []).map(p => `<span class="tag">${p}</span>`).join("");
             return `<div class="app-item"><div class="app-name">${app.name}</div><div class="app-pkg">${app.package}</div><div>${tags}</div></div>`;
           }).join("");
         }
       } catch (err) {
-        document.getElementById("status-text").textContent = "Gagal memindai: " + (err.message || err);
+        document.getElementById("status-pill").textContent = "STATUS: GAGAL";
+        document.getElementById("hero-title").textContent = "Gagal Memindai Perangkat";
+        document.getElementById("hero-desc").textContent = err.message || String(err);
       }
     }
 
