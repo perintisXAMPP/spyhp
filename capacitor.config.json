@@ -1,9 +1,5 @@
 {
   "appId": "com.spyshield.mobile",
   "appName": "SpyShield Mobile",
-  "webDir": "www",
-  "server": {
-    "url": "https://takes-fleece-seven-machinery.trycloudflare.com",
-    "cleartext": false
-  }
+  "webDir": "www"
 }
