@@ -4,12 +4,84 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>SpyShield Mobile — Forensik Spyware, Phone Intel & DarkGPT</title>
-  <link rel="stylesheet" href="static/style.css">
+  <link rel="stylesheet" href="/static/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
+<!-- Client Device Info Widget -->
+<div id="client-device-card" style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;margin:12px;color:#e2e8f0;font-family:sans-serif;">
+  <h3 style="margin:0 0 10px 0;font-size:15px;color:#38bdf8;">Perangkat Anda (HP Pembuka APK)</h3>
+  <div style="font-size:13px;line-height:1.7;">
+    <div><b>IP Publik:</b> <span id="cd-ip">Memuat...</span></div>
+    <div><b>Model / OS:</b> <span id="cd-model">Memuat...</span></div>
+    <div><b>Baterai:</b> <span id="cd-battery">Memuat...</span></div>
+    <div><b>Jaringan:</b> <span id="cd-network">Memuat...</span></div>
+    <div><b>Layar:</b> <span id="cd-screen">-</span></div>
+  </div>
+</div>
+
+<script>
+async function loadClientDeviceInfo() {
+  try {
+    const res = await fetch("/api/client-info");
+    const data = await res.json();
+    const country = data.country && data.country !== "-" ? ` (${data.country})` : "";
+    document.getElementById("cd-ip").textContent = (data.ip || "-") + country;
+  } catch {
+    document.getElementById("cd-ip").textContent = "Gagal membaca IP";
+  }
+
+  let modelText = navigator.userAgent;
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    try {
+      const ua = await navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"]);
+      modelText = `${ua.platform || "Android"} ${ua.platformVersion || ""} ??? ${ua.model || "Model tidak terekspos"}`.trim();
+    } catch {}
+  } else {
+    const match = navigator.userAgent.match(/\(([^)]+)\)/);
+    if (match) modelText = match[1];
+  }
+  document.getElementById("cd-model").textContent = modelText;
+
+  if (navigator.getBattery) {
+    try {
+      const bat = await navigator.getBattery();
+      const updateBat = () => {
+        const pct = Math.round(bat.level * 100);
+        const state = bat.charging ? "Mengisi" : "Tidak mengisi";
+        document.getElementById("cd-battery").textContent = `${pct}% (${state})`;
+      };
+      updateBat();
+      bat.addEventListener("levelchange", updateBat);
+      bat.addEventListener("chargingchange", updateBat);
+    } catch {
+      document.getElementById("cd-battery").textContent = "Tidak diizinkan";
+    }
+  } else {
+    document.getElementById("cd-battery").textContent = "Tidak didukung WebView";
+  }
+
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (conn) {
+    const updateNet = () => {
+      const type = conn.effectiveType || conn.type || "unknown";
+      const dl = conn.downlink ? `${conn.downlink} Mbps` : "-";
+      const rtt = conn.rtt ? `${conn.rtt} ms` : "-";
+      const status = navigator.onLine ? "Online" : "Offline";
+      document.getElementById("cd-network").textContent = `${status} ??? ${type.toUpperCase()} ??? ${dl} (RTT ${rtt})`;
+    };
+    updateNet();
+    conn.addEventListener("change", updateNet);
+  } else {
+    document.getElementById("cd-network").textContent = navigator.onLine ? "Online" : "Offline";
+  }
+
+  document.getElementById("cd-screen").textContent = `${window.screen.width} ?? ${window.screen.height} px`;
+}
+loadClientDeviceInfo();
+</script>
   <div class="app-container">
     <!-- Header -->
     <header class="app-header">
@@ -64,8 +136,8 @@
           <span>•</span>
           <span>Durasi: <strong id="meta-duration">--</strong>s</span>
           <span>•</span>
-          <a href="https://takes-fleece-seven-machinery.trycloudflare.com/api/export?format=json" class="btn-maps" style="padding:2px 8px; font-size:0.72rem;">⬇ Export JSON</a>
-          <a href="https://takes-fleece-seven-machinery.trycloudflare.com/api/export?format=md" class="btn-maps" style="padding:2px 8px; font-size:0.72rem;">⬇ Export MD</a>
+          <a href="/api/export?format=json" class="btn-maps" style="padding:2px 8px; font-size:0.72rem;">⬇ Export JSON</a>
+          <a href="/api/export?format=md" class="btn-maps" style="padding:2px 8px; font-size:0.72rem;">⬇ Export MD</a>
         </div>
       </div>
     </section>
@@ -249,7 +321,7 @@
     </footer>
   </div>
 
-  <script src="static/app.js"></script>
+  <script src="/static/app.js"></script>
 
 
 
@@ -416,7 +488,7 @@
 
     let ctx = { tools: {} };
     try {
-      const res = await fetch("https://takes-fleece-seven-machinery.trycloudflare.com/api/darkgpt/tools-context");
+      const res = await fetch("/api/darkgpt/tools-context");
       ctx = await res.json();
     } catch (e) {}
 
@@ -471,7 +543,7 @@
           runBtn.textContent = "Menjalankan...";
           outEl.textContent = "[*] Menjalankan: " + t.cmd + " " + argsInput.value.trim() + "\n[*] Mohon tunggu...";
           try {
-            const res = await fetch("https://takes-fleece-seven-machinery.trycloudflare.com/api/tools/run", {
+            const res = await fetch("/api/tools/run", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ tool: t.cmd, args: argsInput.value.trim() })
@@ -645,7 +717,7 @@
         resultEl.style.display = "block";
         resultEl.textContent = "[*] Menjalankan tindakan...";
         try {
-          const res = await fetch("https://takes-fleece-seven-machinery.trycloudflare.com/api/action", {
+          const res = await fetch("/api/action", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: act })
@@ -670,20 +742,60 @@
 </script>
 <!-- /SpyShield Action Button -->
 
+
+
+
+<!-- === SPYSHEIELD ORCHESTRATOR PANEL === -->
+<div id="orch-panel" style="position:relative;margin:16px auto;max-width:96%;width:100%;background:rgba(15,23,42,0.96);border:1px solid #1e293b;border-radius:14px;padding:14px;color:#e2e8f0;box-shadow:0 6px 20px rgba(0,0,0,0.35);font-family:system-ui,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <b style="font-size:13px;color:#34d399;">&#128640; SpyShield Orchestrator</b>
+    <button onclick="const b=document.getElementById('orch-body');b.style.display=b.style.display==='none'?'block':'none';" style="background:#1e293b;border:none;color:#cbd5e1;border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;">Hide/Show</button>
+  </div>
+  <div id="orch-body">
+    <input id="orch-target" placeholder="Target domain / path (mis. example.com)"
+           style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff;font-size:12px;margin-bottom:8px;box-sizing:border-box;">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-bottom:10px;">
+      <label><input type="checkbox" class="orch-phase" value="intel" checked> Intel</label>
+      <label><input type="checkbox" class="orch-phase" value="sast" checked> SAST</label>
+      <label><input type="checkbox" class="orch-phase" value="cloud" checked> Cloud</label>
+      <label><input type="checkbox" class="orch-phase" value="web" checked> Web</label>
+    </div>
+    <button onclick="runSpyShieldOrch()" style="width:100%;padding:9px;border:none;border-radius:8px;background:#10b981;color:#052e16;font-weight:800;font-size:12px;cursor:pointer;">
+      Jalankan Scan Paralel
+    </button>
+    <div id="orch-status" style="font-size:11px;margin-top:8px;color:#94a3b8;"></div>
+    <div id="orch-export" style="display:none;margin-top:8px;gap:6px;flex-wrap:wrap;"></div>
+  </div>
+</div>
 <script>
-document.addEventListener("DOMContentLoaded", async () => {
-  const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpyShieldScanner;
-  if (!plugin) return;
+async function runSpyShieldOrch() {
+  const target = document.getElementById('orch-target').value.trim();
+  const phases = [...document.querySelectorAll('.orch-phase:checked')].map(el => el.value);
+  const status = document.getElementById('orch-status');
+  const exp = document.getElementById('orch-export');
+  if (!target) { status.textContent = 'Isi target terlebih dahulu.'; return; }
+  status.textContent = 'Menjalankan fase paralel: ' + phases.join(', ') + '...';
+  exp.style.display = 'none';
   try {
-    const dev = await plugin.scanDevice();
-    const bar = document.createElement("div");
-    bar.style.cssText = "margin:10px 12px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.4);color:#e2e8f0;font-size:12px;line-height:1.5;font-family:system-ui,sans-serif;";
-    bar.innerHTML = `<b style="color:#38bdf8;">Perangkat Ini (Scan Lokal APK):</b> ${dev.manufacturer || ""} ${dev.model || ""} ??? Android ${dev.androidVersion} (API ${dev.sdkInt})<br>Total Paket: <b>${dev.totalPackages}</b> ??? App Pengguna: <b>${dev.userApps}</b> ??? App Berisiko (3+ izin): <b>${dev.riskyAppsCount}</b> ??? Skor Risiko: <b>${dev.riskScore}/100</b>`;
-    document.body.prepend(bar);
+    const res = await fetch('/api/orchestrate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target, phases })
+    });
+    const data = await res.json();
+    if (data.scan_id) {
+      status.textContent = 'Selesai! Scan #' + data.scan_id + ' tersimpan di SQLite.';
+      exp.style.display = 'flex';
+      exp.innerHTML = ['json', 'csv', 'html', 'md'].map(f =>
+        `<a href="/api/report/${data.scan_id}/${f}" style="padding:5px 9px;background:#1e293b;color:#38bdf8;border-radius:6px;text-decoration:none;font-size:11px;font-weight:600;">Unduh ${f.toUpperCase()}</a>`
+      ).join('');
+    } else {
+      status.textContent = data.error || 'Gagal menjalankan scan.';
+    }
   } catch (e) {
-    console.log("Local scan error:", e);
+    status.textContent = 'Error: ' + e.message;
   }
-});
+}
 </script>
 
 </body>
