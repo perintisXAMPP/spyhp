@@ -11,10 +11,7 @@
 </head>
 <body>
 <!-- Client Device Info Widget -->
-<div id="client-device-card" style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;margin:12px;color:#e2e8f0;font-family:sans-serif;">
-  <h3 style="margin:0 0 10px 0;font-size:15px;color:#38bdf8;">Perangkat Anda (HP Pembuka APK)</h3>
-  <div style="font-size:13px;line-height:1.7;">
-    <div><b>IP Publik:</b> <span id="cd-ip">Memuat...</span></div>
+
     <div><b>Model / OS:</b> <span id="cd-model">Memuat...</span></div>
     <div><b>Baterai:</b> <span id="cd-battery">Memuat...</span></div>
     <div><b>Jaringan:</b> <span id="cd-network">Memuat...</span></div>
@@ -37,7 +34,7 @@ async function loadClientDeviceInfo() {
   if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
     try {
       const ua = await navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"]);
-      modelText = `${ua.platform || "Android"} ${ua.platformVersion || ""} ??? ${ua.model || "Model tidak terekspos"}`.trim();
+      modelText = `${ua.platform || "Android"} ${ua.platformVersion || ""} \u2014 ${ua.model || "Model tidak terekspos"}`.trim();
     } catch {}
   } else {
     const match = navigator.userAgent.match(/\(([^)]+)\)/);
@@ -70,7 +67,7 @@ async function loadClientDeviceInfo() {
       const dl = conn.downlink ? `${conn.downlink} Mbps` : "-";
       const rtt = conn.rtt ? `${conn.rtt} ms` : "-";
       const status = navigator.onLine ? "Online" : "Offline";
-      document.getElementById("cd-network").textContent = `${status} ??? ${type.toUpperCase()} ??? ${dl} (RTT ${rtt})`;
+      document.getElementById("cd-network").textContent = `${status} \u2014 ${type.toUpperCase()} \u2014 ${dl} (RTT ${rtt})`;
     };
     updateNet();
     conn.addEventListener("change", updateNet);
@@ -78,7 +75,7 @@ async function loadClientDeviceInfo() {
     document.getElementById("cd-network").textContent = navigator.onLine ? "Online" : "Offline";
   }
 
-  document.getElementById("cd-screen").textContent = `${window.screen.width} ?? ${window.screen.height} px`;
+  document.getElementById("cd-screen").textContent = `${window.screen.width} \u00d7 ${window.screen.height} px`;
 }
 loadClientDeviceInfo();
 </script>
@@ -745,6 +742,10 @@ loadClientDeviceInfo();
 
 
 
+<div id="client-device-card" style="margin:14px 0;padding:14px;border-radius:14px;background:rgba(15,23,42,0.9);border:1px solid #1e293b;">
+  <h3 style="margin:0 0 10px 0;font-size:15px;color:#38bdf8;">Perangkat Anda (HP Pembuka APK)</h3>
+  <div style="font-size:13px;line-height:1.7;">
+    <div><b>IP Publik:</b> <span id="cd-ip">Memuat...</span></div>
 <!-- === SPYSHEIELD ORCHESTRATOR PANEL === -->
 <div id="orch-panel" style="position:relative;margin:16px auto;max-width:96%;width:100%;background:rgba(15,23,42,0.96);border:1px solid #1e293b;border-radius:14px;padding:14px;color:#e2e8f0;box-shadow:0 6px 20px rgba(0,0,0,0.35);font-family:system-ui,sans-serif;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
